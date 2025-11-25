@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <title>DSD PRO I - Teil 3: Richtig/Falsch</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --card-bg: #ffffff;
+      --accent: #2563eb;
+      --accent-soft: #dbeafe;
+      --accent-strong: #1d4ed8;
+      --text-main: #111827;
+      --text-muted: #6b7280;
+      --border-soft: #e5e7eb;
+      --correct: #bbf7d0;
+      --correct-border: #22c55e;
+      --incorrect: #fecaca;
+      --incorrect-border: #ef4444;
+      --missing: #fee2e2;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top left, #e0f2fe, #f5f7fb 45%, #eef2ff);
+      color: var(--text-main);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 1.5rem 1rem 2.5rem;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .title {
+      font-size: clamp(1.4rem, 2.2vw, 1.8rem);
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+
+    .subtitle {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      background: rgba(37, 99, 235, 0.07);
+      border-radius: 999px;
+      padding: 0.35rem 0.75rem;
+      font-size: 0.8rem;
+      color: var(--accent-strong);
+    }
+
+    .tag span {
+      font-size: 0.85rem;
+    }
+
+    main {
+      margin-top: 0.5rem;
+    }
+
+    .view {
+      display: none;
+      animation: fadeIn 0.25s ease-out;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(4px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1rem;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: 1rem;
+      padding: 1.1rem 1.1rem 1rem;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.06);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.08);
+      border-color: var(--accent-soft);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .card-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 0.75rem;
+      background: var(--accent-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+    }
+
+    .card-title {
+      font-weight: 600;
+      font-size: 1rem;
+    }
+
+    .card-text {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin: 0.35rem 0 0.5rem;
+      line-height: 1.4;
+    }
+
+    .card-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 0.4rem;
+    }
+
+    .pill {
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      background: #eef2ff;
+      color: #4f46e5;
+      font-size: 0.75rem;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .home-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      padding: 0.4rem 0.8rem;
+      background: rgba(255, 255, 255, 0.9);
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
+    }
+
+    .home-btn span {
+      font-size: 1rem;
+    }
+
+    .home-btn:hover {
+      background: #e5e7eb;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+    }
+
+    .exercise-info {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .exercise-card {
+      background: var(--card-bg);
+      border-radius: 1rem;
+      padding: 1rem 1.1rem 1.1rem;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.06);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+    }
+
+    .exercise-title {
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin-bottom: 0.35rem;
+    }
+
+    .exercise-subtitle {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-bottom: 0.75rem;
+    }
+
+    .reading {
+      background: #f9fafb;
+      border-radius: 0.8rem;
+      padding: 0.85rem 0.9rem;
+      border: 1px solid var(--border-soft);
+      margin-bottom: 1rem;
+      max-height: 320px;
+      overflow-y: auto;
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+
+    .reading h3 {
+      margin: 0.25rem 0 0.1rem;
+      font-size: 0.95rem;
+    }
+
+    .reading p {
+      margin: 0.2rem 0;
+    }
+
+    .reading ul {
+      margin: 0.2rem 0 0.2rem 1.1rem;
+      padding: 0;
+    }
+
+    .reading li {
+      margin: 0.15rem 0;
+    }
+
+    .task-heading {
+      font-weight: 600;
+      font-size: 0.95rem;
+      margin-bottom: 0.2rem;
+    }
+
+    .task-instruction {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-bottom: 0.7rem;
+    }
+
+    .statements {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .statement {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      column-gap: 0.6rem;
+      row-gap: 0.2rem;
+      align-items: center;
+      padding: 0.55rem 0.6rem;
+      border-radius: 0.7rem;
+      border: 1px solid var(--border-soft);
+      background: #ffffff;
+      font-size: 0.9rem;
+      transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .statement-number {
+      font-weight: 600;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      min-width: 1.4rem;
+    }
+
+    .statement-text {
+      line-height: 1.4;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+      font-size: 0.85rem;
+      justify-self: end;
+    }
+
+    @media (min-width: 640px) {
+      .options {
+        flex-direction: row;
+      }
+    }
+
+    .options label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      cursor: pointer;
+      padding: 0.15rem 0.45rem;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .options input[type="radio"] {
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .options label:hover {
+      background: #eff6ff;
+      border-color: #bfdbfe;
+    }
+
+    .solution {
+      display: none;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      grid-column: 2 / 4;
+      margin-top: 0.1rem;
+      font-style: italic;
+    }
+
+    .view.show-solutions .solution {
+      display: block;
+    }
+
+    .statement.correct {
+      background: var(--correct);
+      border-color: var(--correct-border);
+      box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.25);
+    }
+
+    .statement.incorrect {
+      background: var(--incorrect);
+      border-color: var(--incorrect-border);
+      box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.25);
+    }
+
+    .statement.missing {
+      background: var(--missing);
+      border-color: var(--incorrect-border);
+    }
+
+    .feedback {
+      font-size: 0.9rem;
+      margin-bottom: 0.6rem;
+      color: var(--text-muted);
+    }
+
+    .feedback strong {
+      color: var(--accent-strong);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      justify-content: flex-end;
+      margin-top: 0.5rem;
+    }
+
+    .btn {
+      border-radius: 999px;
+      padding: 0.45rem 0.9rem;
+      font-size: 0.85rem;
+      border: 1px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      background: #e5e7eb;
+      color: #111827;
+      transition: background 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn span {
+      font-size: 1rem;
+    }
+
+    .btn:hover {
+      background: #d1d5db;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.12);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent-strong);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-strong);
+    }
+
+    .btn-ghost {
+      background: #ffffff;
+      border-color: #d1d5db;
+    }
+
+    .btn-ghost:hover {
+      background: #f3f4f6;
+    }
+
+    .score {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 0.3rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div>
+        <div class="title">DSD PRO I - Teil 3: Richtig/Falsch</div>
+        <div class="subtitle">Leseverstehen mit Aufgaben 10-14 zu drei Texten</div>
+      </div>
+      <div class="tag">
+        <span>📘</span>
+        <span>Training Prüfungsformat</span>
+      </div>
+    </header>
+
+    <main>
+      <!-- Startseite -->
+      <section id="home" class="view active">
+        <div class="card-grid">
+          <article class="card" data-target="uebung1">
+            <div>
+              <div class="card-header">
+                <div class="card-icon">🏫</div>
+                <div>
+                  <div class="card-title">Übung 1</div>
+                  <div class="card-text">Schulordnung des Hans-Böckler-Berufskollegs</div>
+                </div>
+              </div>
+              <p class="card-text">Lesen und Aufgaben 10-14: Aufenthalt, Speisen und Getränke, Reinigungsdienst.</p>
+            </div>
+            <div class="card-meta">
+              <span class="pill">Aufgaben 10-14</span>
+              <span>5 Aussagen richtig/falsch</span>
+            </div>
+          </article>
+
+          <article class="card" data-target="uebung2">
+            <div>
+              <div class="card-header">
+                <div class="card-icon">💼</div>
+                <div>
+                  <div class="card-title">Übung 2</div>
+                  <div class="card-text">Ratgeber: Berufe der Zukunft</div>
+                </div>
+              </div>
+              <p class="card-text">Lesen und Aufgaben 10-14 zu alten und neuen Berufen, Trends auf dem Arbeitsmarkt.</p>
+            </div>
+            <div class="card-meta">
+              <span class="pill">Aufgaben 10-14</span>
+              <span>5 Aussagen richtig/falsch</span>
+            </div>
+          </article>
+
+          <article class="card" data-target="uebung3">
+            <div>
+              <div class="card-header">
+                <div class="card-icon">🏭</div>
+                <div>
+                  <div class="card-title">Übung 3</div>
+                  <div class="card-text">Verhaltensregeln Firma LIGROSS</div>
+                </div>
+              </div>
+              <p class="card-text">Lesen und Aufgaben 10-14 zu Besuchern, Sicherheit und Regeln im Betrieb.</p>
+            </div>
+            <div class="card-meta">
+              <span class="pill">Aufgaben 10-14</span>
+              <span>5 Aussagen richtig/falsch</span>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- Übung 1 -->
+      <section id="uebung1" class="view">
+        <div class="toolbar">
+          <button class="home-btn" data-go-home>
+            <span>🏠</span>
+            <span>Startseite</span>
+          </button>
+          <div class="exercise-info">Übung 1 · Schulordnung des Hans-Böckler-Berufskollegs</div>
+        </div>
+
+        <div class="exercise-card">
+          <div class="exercise-title">Schulordnung des Hans-Böckler-Berufskollegs</div>
+          <div class="exercise-subtitle">Lesen Sie den Text und kreuzen Sie bei jeder Aufgabe 10-14 an, ob die Aussage richtig oder falsch ist.</div>
+
+          <div class="reading">
+            <p><strong>1. Aufenthalt in der Schule</strong></p>
+            <p>Benutzen Sie vor dem Unterricht, in Freistunden sowie nach dem Unterricht den Aufenthaltsraum, die Pausenhalle und den Schulhof. In den Pausen dürfen Sie sich auch bei Schnee und Regen nicht in den Fluren, Treppenhäusern, Unterrichtsräumen und Haupteingängen aufhalten.</p>
+            <p>Man darf aus Sicherheitsgründen im Schulgebäude keine Kopfhörer tragen. Nur wenn die Lehrer/innen es erlauben, dürfen die Schüler/innen Kommunikationsmedien (z. B. Handy, Tablet-Computer usw.) im Klassenzimmer benutzen. Diese Geräte müssen während des Unterrichts komplett ausgeschaltet werden, damit die Arbeit in der Klasse nicht gestört wird.</p>
+            <p><strong>2. Speisen und Getränke im Schulgebäude</strong></p>
+            <p>Man darf Getränke nicht in die Flure und Klassenräume mitnehmen. Das Essen und Trinken im Klassenzraum ist nur bei mehrstündigen Klassenarbeiten erlaubt. In Fach- und Laborräumen gilt das Verbot immer.</p>
+            <p><strong>3. Reinigungsdienst und Pflege</strong></p>
+            <p>Die Schüler/innen machen den Schulhof alleine sauber. Alle müssen dabei mitarbeiten. Jede Klasse muss einmal im halben Jahr den Reinigungsdienst auf dem Schulhof leisten.</p>
+            <p>In jedem Klassenraum stehen zwei Abfalleimer. Benutzen Sie den blauen Behälter für recycelbaren Müll und den braunen Behälter für Restmüll und Speisereste.</p>
+            <p>Stellen Sie freitags nach dem Unterricht die Stühle auf die Tische. Wenn Sie das nicht tun, kann die Reinigungsfirma Ihren Klassenraum nicht putzen.</p>
+          </div>
+
+          <div class="task-heading">Aufgaben 10-14</div>
+          <div class="task-instruction">Kreuzen Sie bei jeder Aufgabe an, ob die Aussage zum Text richtig oder falsch ist.</div>
+
+          <div class="statements" data-exercise="1">
+            <div class="statement" data-correct="falsch">
+              <div class="statement-number">10</div>
+              <div class="statement-text">
+                Bei schlechtem Wetter darf man in der Pause im Klassenzimmer bleiben.
+              </div>
+              <div class="options">
+                <label>
+                  <input type="radio" name="u1-q10" value="richtig" />
+                  richtig
+                </label>
+                <label>
+                  <input type="radio" name="u1-q10" value="falsch" />
+                  falsch
+                </label>
+              </div>
+              <div class="solution">Lösung: falsch</div>
+            </div>
+
+            <div class="statement" data-correct="falsch">
+              <div class="statement-number">11</div>
+              <div class="statement-text">
+                Im Klassenraum müssen Handys leise gestellt sein.
+              </div>
+              <div class="options">
+                <label>
+                  <input type="radio" name="u1-q11" value="richtig" />
+                  richtig
+                </label>
+                <label>
+                  <input type="radio" name="u1-q11" value="falsch" />
+                  falsch
+                </label>
+              </div>
+              <div class="solution">Lösung: falsch</div>
+            </div>
+
+            <div class="statement" data-correct="richtig">
+              <div class="statement-number">12</div>
+              <div class="statement-text">
+                Während langer Klausuren darf man etwas trinken.
+              </div>
+              <div class="options">
+                <label>
+                  <input type="radio" name="u1-q12" value="richtig" />
+                  richtig
+                </label>
+                <label>
+                  <input type="radio" name="u1-q12" value="falsch" />
+                  falsch
+                </label>
+              </div>
+              <div class="solution">Lösung: richtig</div>
+            </div>
+
+            <div class="statement" data-correct="richtig">
+              <div class="statement-number">13</div>
+              <div class="statement-text">
+                Die Schüler/innen müssen selbst den Schulhof in Ordnung halten.
+              </div>
+              <div class="options">
+                <label>
+                  <input type="radio" name="u1-q13" value="richtig" />
+                  richtig
+                </label>
+                <label>
+                  <input type="radio" name="u1-q13" value="falsch" />
+                  falsch
+                </label>
+              </div>
+              <div class="solution">Lösung: richtig</div>
+            </div>
+
+            <div class="statement" data-correct="falsch">
+              <div class="statement-number">14</div>
+              <div class="statement-text">
+                Die Schüler/innen müssen jeden Freitag den Klassenraum reinigen.
+              </div>
+              <div class="options">
+                <label>
+                  <input type="radio" name="u1-q14" value="richtig" />
+                  richtig
+                </label>
+                <label>
+                  <input type="radio" name="u1-q14" value="falsch" />
+                  falsch
+                </label>
+              </div>
+              <div class="solution">Lösung: falsch</div>
+            </div>
+          </div>
+
+          <div class="feedback" data-feedback="1"></div>
+          <div class="score" data-score="1"></div>
+
+          <div class="btn-row">
+            <button class="btn btn-ghost" data-reset="1">
+              <span>🔁</span>
+              <span>Zurücksetzen</span>
+            </button>
+            <button class="btn" data-toggle-solutions="1">
+              <span>💡</span>
+              <span>Lösungen anzeigen</span>
+            </button>
+            <button class="btn btn-primary" data-check="1">
+              <span>✅</span>
+              <span>Antworten prüfen</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Übung 2 -->
+      <section id="uebung2" class="view">
+        <div class="toolbar">
+          <button class="home-btn" data-go-home>
+            <span>🏠</span>
+            <span>Startseite</span>
+          </button>
+          <div class="exercise-info">Übung 2 · Ratgeber: Berufe der Zukunft</div>
+        </div>
+
+        <div class="exercise-card">
+          <div class="exercise-title">Ratgeber: Berufe der Zukunft</div>
+          <div class="exercise-subtitle">Lesen Sie den Text und kreuzen Sie bei jeder Aufgabe 10-14 an, ob die Aussage richtig oder falsch ist.</div>
+
+          <div class="reading">
+            <p>Alte Berufe verschwinden, neue entstehen. Vorhersagen für die Zukunft sind schwierig.</p>
+            <p>Ein Beispiel: Seitdem wir alle Digitaluhren tragen, wollen nur noch sehr wenige Jugendliche Uhrmacher werden. Dennoch gibt es einige wenige Werkstätten, die teure mechanische Uhren herstellen. Dort arbeiten natürlich noch Uhrmacher. Der Ausbildungsleiter einer solchen Uhrenwerkstatt berichtet, dass Ausbildungsstellen zum Uhrmacher im Durchschnitt erst nach einem Jahr besetzt werden können, weil es so wenige Bewerber gibt.</p>
+            <p>Ein Beispiel für einen Beruf mit Zukunft: Gamedesigner, also Entwickler von Computerspielen. Der Markt für Computerspiele ist riesig, gute Leute braucht man dringend. Ältere Mitarbeiter, die so etwas entwickeln können, gibt es praktisch nicht. Deshalb sucht man junge Leute. Und so finden es neuerdings auch einige Eltern gut, wenn ihre Kinder am Computer spielen. Das ist nämlich eine gute Vorbereitung auf das Studium des Game-Designs, ohne das man in dem Beruf nicht arbeiten kann.</p>
+            <p>Aktuell auf dem Arbeitsmarkt gesuchte Berufe können aber auch schon bald verschwinden. Beispielsweise werden momentan überall LKW-Fahrer gesucht. Aber schon in wenigen Jahren könnten automatische Fahrsysteme dafür sorgen, dass die Fahrzeuge ganz ohne Fahrer bewegt werden. Berufskraftfahrer ist daher ein Beruf, der heute stark gesucht ist, der aber in Zukunft vielleicht ganz wegfallen wird. Logistikspezialist oder Informatiker für Logistik dagegen sind grundsätzlich zukunftsorientiertere Berufe. Man denke nur an den wachsenden Internethandel.</p>
+            <p>Fazit: Wer sich an den großen Trends am Arbeitsmarkt orientiert, findet am sichersten einen Beruf, den es auch in Zukunft noch geben wird.</p>
+          </div>
+
+          <div class="task-heading">Aufgaben 10-14</div>
+          <div class="task-instruction">Kreuzen Sie bei jeder Aufgabe an, ob die Aussage zum Text richtig oder falsch ist.</div>
+
+          <div class="statements" data-exercise="2">
+            <div class="statement" data-correct="richtig">
+              <div class="statement-number">10</div>
+              <div class="statement-text">
+                Eine Ausbildung zum Uhrmacher kann man auch heute noch machen.
+              </div>
+              <div class="options">
+                <label>
+                  <input type="radio" name="u2-q10" value="richtig" />
+                  richtig
+                </label>
+                <label>
+                  <input type="radio" name="u2-q10" value="falsch" />
+                  falsch
+                </label>
+              </div>
+              <div class="solution">Lösung: richtig</div>
+            </div>
+
+            <div class="statement" data-correct="falsch">
+              <div class="statement-number">11</div>
+              <div class="statement-text">
+                Häufig entwickeln ältere Programmierer Computerspiele.
+              </div>
+              <div class="options">
+                <label>
+                  <input type="radio" name="u2-q11" value="richtig" />
+                  richtig
+                </label>
+                <label>
+                  <input type="radio" name="u2-q11" value="falsch" />
+                  falsch
+                </label>
+              </div>
+              <div class="solution">Lösung: falsch</div>
+            </div>
+
+            <div class="statement" data-correct="falsch">
+              <div class="statement-number">12</div>
+              <div class="statement-text">
+                Eltern sind gegen Computerspiele.
+              </div>
+              <div class="options">
+                <label>
+                  <input type="radio" name="u2-q12" value="richtig" />
+                  richtig
+                </label>
+                <label>
+                  <input type="radio" name="u2-q12" value="falsch" />
+                  falsch
+                </label>
+              </div>
+              <div class="solution">Lösung: falsch</div>
+            </div>
+
+            <div class="statement" data-correct="falsch">
+              <div class="statement-number">13</div>
+              <div class="statement-text">
+                Berufskraftfahrer werden wohl auch in Zukunft gesucht werden.
+              </div>
+              <div class="options">
+                <label>
+                  <input type="radio" name="u2-q13" value="richtig" />
+                  richtig
+                </label>
+                <label>
+                  <input type="radio" name="u2-q13" value="falsch" />
+                  falsch
+                </label>
+              </div>
+              <div class="solution">Lösung: falsch</div>
+            </div>
+
+            <div class="statement" data-correct="richtig">
+              <div class="statement-number">14</div>
+              <div class="statement-text">
+                Eine Ausbildung in Logistik ist eine sichere Wahl.
+              </div>
+              <div class="options">
+                <label>
+                  <input type="radio" name="u2-q14" value="richtig" />
+                  richtig
+                </label>
+                <label>
+                  <input type="radio" name="u2-q14" value="falsch" />
+                  falsch
+                </label>
+              </div>
+              <div class="solution">Lösung: richtig</div>
+            </div>
+          </div>
+
+          <div class="feedback" data-feedback="2"></div>
+          <div class="score" data-score="2"></div>
+
+          <div class="btn-row">
+            <button class="btn btn-ghost" data-reset="2">
+              <span>🔁</span>
+              <span>Zurücksetzen</span>
+            </button>
+            <button class="btn" data-toggle-solutions="2">
+              <span>💡</span>
+              <span>Lösungen anzeigen</span>
+            </button>
+            <button class="btn btn-primary" data-check="2">
+              <span>✅</span>
+              <span>Antworten prüfen</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Übung 3 -->
+      <section id="uebung3" class="view">
+        <div class="toolbar">
+          <button class="home-btn" data-go-home>
+            <span>🏠</span>
+            <span>Startseite</span>
+          </button>
+          <div class="exercise-info">Übung 3 · Verhaltensregeln und Sicherheitshinweise für Besucher der Firma LIGROSS</div>
+        </div>
+
+        <div class="exercise-card">
+          <div class="exercise-title">Verhaltensregeln und Sicherheitshinweise für Besucher der Firma LIGROSS</div>
+          <div class="exercise-subtitle">Lesen Sie den Text und kreuzen Sie bei jeder Aufgabe 10-14 an, ob die Aussage richtig oder falsch ist.</div>
+
+          <div class="reading">
+            <p>Liebe Besucher, herzlich willkommen bei LIGROSS!</p>
+            <p>In unserem Unternehmen gelten einige Regeln, die wir hier aufgeschrieben haben. Bitte lesen Sie diese Informationen gut durch. Es geht um Ihre Sicherheit und den Schutz unseres Unternehmens.</p>
+            <p><strong>Verhaltensregeln</strong></p>
+            <ul>
+              <li>Das Fotografieren oder Filmen auf unserem Firmengrundstück ist verboten. Auch Handykameras dürfen nicht verwendet werden. In bestimmten Bereichen ist es ganz verboten, ein Mobiltelefon zu benutzen.</li>
+              <li>Sie bekommen bei der Anmeldung einen Besucherausweis. Bitte tragen Sie diesen Ausweis die ganze Zeit gut sichtbar an Ihrer Kleidung. Bevor Sie unseren Betrieb verlassen, melden Sie sich bitte beim Empfang wieder ab und geben Sie den Ausweis dort wieder zurück.</li>
+            </ul>
+            <p><strong>Sicherheitshinweise</strong></p>
+            <ul>
+              <li>Bitte achten Sie auf die Fahrzeuge, die auf unserem Grundstück fahren. Es handelt sich um Elektrofahrzeuge, die sehr leise sind und deshalb oft erst spät zu hören sind.</li>
+              <li>Außer in den Raucherbereichen ist das Rauchen in unserem Betrieb verboten. Raucherbereiche erkennen Sie an den entsprechenden Symbolen.</li>
+              <li>Das Verlassen Ihrer Besuchergruppe ist verboten.</li>
+              <li>In einigen Produktionsbereichen ist es sehr laut. Wir möchten Sie bitten, in diesen Bereichen auch bei kurzen Aufenthalten den Ohrschutz zu tragen, den Sie von uns bekommen.</li>
+              <li>Befolgen Sie bitte jederzeit alle Anweisungen unseres Personals. Bei einem Notfall rufen Sie bitte die Nummer 0175/12345678 an.</li>
+            </ul>
+          </div>
+
+          <div class="task-heading">Aufgaben 10-14</div>
+          <div class="task-instruction">Kreuzen Sie bei jeder Aufgabe an, ob die Aussage zum Text richtig oder falsch ist.</div>
+
+          <div class="statements" data-exercise="3">
+            <div class="statement" data-correct="richtig">
+              <div class="statement-number">10</div>
+              <div class="statement-text">
+                Die Sicherheitsregeln sind gut für Besucher und Firma.
+              </div>
+              <div class="options">
+                <label>
+                  <input type="radio" name="u3-q10" value="richtig" />
+                  richtig
+                </label>
+                <label>
+                  <input type="radio" name="u3-q10" value="falsch" />
+                  falsch
+                </label>
+              </div>
+              <div class="solution">Lösung: richtig</div>
+            </div>
+
+            <div class="statement" data-correct="richtig">
+              <div class="statement-number">11</div>
+              <div class="statement-text">
+                An manchen Stellen darf man nicht mit dem Handy telefonieren.
+              </div>
+              <div class="options">
+                <label>
+                  <input type="radio" name="u3-q11" value="richtig" />
+                  richtig
+                </label>
+                <label>
+                  <input type="radio" name="u3-q11" value="falsch" />
+                  falsch
+                </label>
+              </div>
+              <div class="solution">Lösung: richtig</div>
+            </div>
+
+            <div class="statement" data-correct="falsch">
+              <div class="statement-number">12</div>
+              <div class="statement-text">
+                Den Besucherausweis muss man nur zeigen, wenn man danach gefragt wird.
+              </div>
+              <div class="options">
+                <label>
+                  <input type="radio" name="u3-q12" value="richtig" />
+                  richtig
+                </label>
+                <label>
+                  <input type="radio" name="u3-q12" value="falsch" />
+                  falsch
+                </label>
+              </div>
+              <div class="solution">Lösung: falsch</div>
+            </div>
+
+            <div class="statement" data-correct="falsch">
+              <div class="statement-number">13</div>
+              <div class="statement-text">
+                Es gibt keine Plätze für Raucher.
+              </div>
+              <div class="options">
+                <label>
+                  <input type="radio" name="u3-q13" value="richtig" />
+                  richtig
+                </label>
+                <label>
+                  <input type="radio" name="u3-q13" value="falsch" />
+                  falsch
+                </label>
+              </div>
+              <div class="solution">Lösung: falsch</div>
+            </div>
+
+            <div class="statement" data-correct="falsch">
+              <div class="statement-number">14</div>
+              <div class="statement-text">
+                Die Besucher müssen einen Ohrschutz mitbringen.
+              </div>
+              <div class="options">
+                <label>
+                  <input type="radio" name="u3-q14" value="richtig" />
+                  richtig
+                </label>
+                <label>
+                  <input type="radio" name="u3-q14" value="falsch" />
+                  falsch
+                </label>
+              </div>
+              <div class="solution">Lösung: falsch</div>
+            </div>
+          </div>
+
+          <div class="feedback" data-feedback="3"></div>
+          <div class="score" data-score="3"></div>
+
+          <div class="btn-row">
+            <button class="btn btn-ghost" data-reset="3">
+              <span>🔁</span>
+              <span>Zurücksetzen</span>
+            </button>
+            <button class="btn" data-toggle-solutions="3">
+              <span>💡</span>
+              <span>Lösungen anzeigen</span>
+            </button>
+            <button class="btn btn-primary" data-check="3">
+              <span>✅</span>
+              <span>Antworten prüfen</span>
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var views = document.querySelectorAll(".view");
+
+      function clearViews() {
+        for (var i = 0; i < views.length; i++) {
+          views[i].classList.remove("active");
+          views[i].classList.remove("show-solutions");
+        }
+      }
+
+      function showView(id) {
+        clearViews();
+        var target = document.getElementById(id);
+        if (target) {
+          target.classList.add("active");
+        }
+      }
+
+      var cards = document.querySelectorAll(".card[data-target]");
+      for (var i = 0; i < cards.length; i++) {
+        cards[i].addEventListener("click", function () {
+          var targetId = this.getAttribute("data-target");
+          showView(targetId);
+        });
+      }
+
+      var homeButtons = document.querySelectorAll("[data-go-home]");
+      for (var j = 0; j < homeButtons.length; j++) {
+        homeButtons[j].addEventListener("click", function () {
+          showView("home");
+        });
+      }
+
+      function getExerciseSection(number) {
+        var statementsWrapper = document.querySelector(
+          '.statements[data-exercise="' + number + '"]'
+        );
+        if (!statementsWrapper) return null;
+
+        var el = statementsWrapper;
+        while (el && el.tagName && el.tagName.toLowerCase() !== "section") {
+          el = el.parentNode;
+        }
+        return el;
+      }
+
+      function checkExercise(number) {
+        var section = getExerciseSection(number);
+        if (!section) return;
+
+        var statementsWrapper = section.querySelector(
+          '.statements[data-exercise="' + number + '"]'
+        );
+        var statements = statementsWrapper.querySelectorAll(".statement");
+        var correctCount = 0;
+        var total = statements.length;
+        var missing = 0;
+
+        for (var i = 0; i < statements.length; i++) {
+          var st = statements[i];
+          st.classList.remove("correct", "incorrect", "missing");
+
+          var correctValue = st.getAttribute("data-correct");
+          var firstInput = st.querySelector("input[type='radio']");
+          if (!firstInput) continue;
+          var name = firstInput.name;
+          var checked = section.querySelector('input[name="' + name + '"]:checked');
+
+          if (!checked) {
+            st.classList.add("missing");
+            missing++;
+            continue;
+          }
+
+          if (checked.value === correctValue) {
+            st.classList.add("correct");
+            correctCount++;
+          } else {
+            st.classList.add("incorrect");
+          }
+        }
+
+        var feedback = section.querySelector('[data-feedback="' + number + '"]');
+        var score = section.querySelector('[data-score="' + number + '"]');
+
+        if (feedback) {
+          if (missing > 0) {
+            feedback.textContent =
+              "Bitte beantworten Sie alle Aussagen. Nicht alle Felder sind ausgefüllt.";
+          } else if (correctCount === total) {
+            feedback.innerHTML = "<strong>Super!</strong> Alle Antworten sind richtig.";
+          } else {
+            feedback.innerHTML =
+              "<strong>Gut gearbeitet!</strong> Sie haben " +
+              correctCount +
+              " von " +
+              total +
+              " Aussagen richtig. Versuchen Sie es noch einmal.";
+          }
+        }
+
+        if (score) {
+          score.textContent = "Punkte: " + correctCount + " / " + total;
+        }
+      }
+
+      function resetExercise(number) {
+        var section = getExerciseSection(number);
+        if (!section) return;
+
+        var statementsWrapper = section.querySelector(
+          '.statements[data-exercise="' + number + '"]'
+        );
+        var radios = statementsWrapper.querySelectorAll("input[type='radio']");
+        for (var i = 0; i < radios.length; i++) {
+          radios[i].checked = false;
+        }
+
+        var statements = statementsWrapper.querySelectorAll(".statement");
+        for (var j = 0; j < statements.length; j++) {
+          statements[j].classList.remove("correct", "incorrect", "missing");
+        }
+
+        var feedback = section.querySelector('[data-feedback="' + number + '"]');
+        var score = section.querySelector('[data-score="' + number + '"]');
+        if (feedback) feedback.textContent = "";
+        if (score) score.textContent = "";
+
+        section.classList.remove("show-solutions");
+      }
+
+      function toggleSolutions(number) {
+        var section = getExerciseSection(number);
+        if (!section) return;
+
+        var isOn = !section.classList.contains("show-solutions");
+        if (isOn) {
+          section.classList.add("show-solutions");
+          var statements = section.querySelectorAll(
+            '.statements[data-exercise="' + number + '"] .statement'
+          );
+          for (var i = 0; i < statements.length; i++) {
+            var st = statements[i];
+            var correctValue = st.getAttribute("data-correct");
+            var firstInput = st.querySelector("input[type='radio']");
+            if (!firstInput) continue;
+            var name = firstInput.name;
+            var radios = section.querySelectorAll('input[name="' + name + '"]');
+            for (var k = 0; k < radios.length; k++) {
+              radios[k].checked = radios[k].value === correctValue;
+            }
+          }
+          checkExercise(number);
+        } else {
+          section.classList.remove("show-solutions");
+        }
+      }
+
+      var checkButtons = document.querySelectorAll("[data-check]");
+      for (var c = 0; c < checkButtons.length; c++) {
+        checkButtons[c].addEventListener("click", function () {
+          var number = this.getAttribute("data-check");
+          checkExercise(number);
+        });
+      }
+
+      var resetButtons = document.querySelectorAll("[data-reset]");
+      for (var r = 0; r < resetButtons.length; r++) {
+        resetButtons[r].addEventListener("click", function () {
+          var number = this.getAttribute("data-reset");
+          resetExercise(number);
+        });
+      }
+
+      var solutionButtons = document.querySelectorAll("[data-toggle-solutions]");
+      for (var s = 0; s < solutionButtons.length; s++) {
+        solutionButtons[s].addEventListener("click", function () {
+          var number = this.getAttribute("data-toggle-solutions");
+          toggleSolutions(number);
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
